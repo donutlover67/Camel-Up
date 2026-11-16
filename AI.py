@@ -9,7 +9,7 @@ except ModuleNotFoundError:
     pass
 
 
-TRIALS = 2000
+TRIALS = 10000
 
 
 class AI:
