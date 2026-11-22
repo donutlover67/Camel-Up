@@ -3,7 +3,6 @@ from colorama import Fore, Back, Style, init
 
 class Player:
     def __init__(self, name, camel_styles, is_computer=False):
-        # everybody starts with 3 coins
         self.money = 3
         self.bets = []
         self.name = name
