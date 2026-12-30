@@ -1,22 +1,66 @@
-A Python command-line implementation of the board game Camel Up.
-Built with starter code from Jane Street AMP, I created a custom pyramid/dice system, 
-a stacking-camel race track, and a betting-ticket economy.
+# Camel Up
 
-Goal: Play solo against a computer opponent that uses a Monte Carlo simulation to estimate each 
-camel's odds of finishing 1st/2nd and picks the highest expected-value bet, or play 
-locally with 2+ human players. 
+A terminal version of the board game Camel Up, with a computer opponent that uses Monte Carlo simulation to choose its bets.
 
-Features:
+Built in Python from Jane Street AMP starter code. The pyramid and dice, the stacking-camel track, and the betting-ticket economy are my own.
 
-Full round simulation: shake the pyramid, move camels, track stacked positions
-Betting ticket system with variable payouts based on final camel rankings.
+## Features
 
-AI opponent powered by ~2,000-trial Monte Carlo rollouts to compute win probabilities 
-and expected value.
+- **Single player or local multiplayer:** play against the computer, or with two or more people at one keyboard.
+- **Stacking camels:** a camel that moves carries every camel on top of it.
+- **Betting tickets:** each color has tickets worth 5, 3, 2 and 2, taken in that order.
+- **Monte Carlo opponent:** simulates the rest of the leg 10,000 times to estimate each camel's chance of finishing 1st or 2nd.
+- **Advice mode:** shows a human player the same kind of odds and expected values the computer uses.
 
-In-game "advice" mode so human players can see the same odds the AI sees.
+## Quick start
 
-*The board renders in the terminal with colorama for colored 
-camels, dice, and betting tickets.*
+Requires Python 3 and a terminal that supports color and emoji.
 
-Run with: python CamelUp.py (requires colorama — pip install colorama)
+```bash
+git clone https://github.com/donutlover67/Camel-Up.git
+cd Camel-Up
+pip install -r requirements.txt
+python CamelUp.py
+```
+
+## How to play
+
+A game is one leg, which ends when all five dice have been rolled. Everyone starts with 3 coins. On your turn:
+
+| Key | Action |
+|---|---|
+| `r` | Roll a die, move that camel 1 to 3 spaces, and earn 1 coin |
+| `b` | Take the top betting ticket for a color |
+| `a` | Show the odds and a suggestion (does not use your turn) |
+
+When the leg ends, each ticket pays out:
+
+| Your camel finished | Payout |
+|---|---|
+| 1st | The ticket's value |
+| 2nd | +1 coin |
+| 3rd or lower | -1 coin |
+
+## How the opponent decides
+
+For every simulated leg, the AI copies the board, rolls the remaining dice in random order, and records which camels finish 1st and 2nd. It then values the top ticket of each color:
+
+```
+EV = ticket_value * P(1st) + 1 * P(2nd) - 1 * P(3rd or lower)
+```
+
+Rolling always earns 1 coin, so the AI bets only when the best ticket's EV is above 1. Otherwise it rolls. The number of simulations is `TRIALS` in `AI.py`.
+
+## Project structure
+
+| File | Purpose |
+|---|---|
+| `CamelUp.py` | Entry point, game loop, prompts and payouts |
+| `AI.py` | Monte Carlo simulation, expected values and advice |
+| `Board.py` | Track, camel movement, tickets, rankings and rendering |
+| `Pyramid.py` | Dice that have not been rolled yet |
+| `Player.py` | Coins and bets |
+
+## Limitations
+
+The game covers a single leg. It does not include the full race, overall winner and loser bets, or desert tiles.
